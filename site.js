@@ -2,6 +2,79 @@
 (function () {
   'use strict';
 
+  // ---- 2026 Holiday season ----------------------------------------------
+  // This decorative layer is intentionally time-limited. At midnight Eastern
+  // on January 4, 2027, every holiday element and style is removed so the
+  // standard Reserve Team design returns automatically.
+  var holidayStart = new Date('2026-12-01T00:00:00-05:00');
+  var holidayEnd = new Date('2027-01-04T00:00:00-05:00');
+  var holidayNow = new Date();
+
+  if (holidayNow >= holidayStart && holidayNow < holidayEnd &&
+      !document.querySelector('.holiday-banner')) {
+    document.body.classList.add('holiday-season');
+    document.documentElement.classList.add('holiday-season');
+
+    var holidayBanner = document.createElement('div');
+    holidayBanner.className = 'holiday-banner';
+    holidayBanner.setAttribute('role', 'status');
+    holidayBanner.setAttribute('aria-label', 'Holiday greeting from The Reserve Team');
+    holidayBanner.innerHTML =
+      '<span class="holiday-star" aria-hidden="true">✦</span>' +
+      '<span><strong>A Lowcountry Holiday</strong><i aria-hidden="true">•</i>' +
+      'Merry Christmas &amp; Happy New Year from John &amp; Deb Murphy</span>' +
+      '<span class="holiday-star" aria-hidden="true">✦</span>';
+    document.body.insertBefore(holidayBanner, document.body.firstChild);
+
+    var holidayLights = document.createElement('div');
+    holidayLights.className = 'holiday-lights';
+    holidayLights.setAttribute('aria-hidden', 'true');
+    for (var lightIndex = 0; lightIndex < 34; lightIndex++) {
+      var bulb = document.createElement('span');
+      bulb.style.setProperty('--light-index', lightIndex);
+      holidayLights.appendChild(bulb);
+    }
+    document.body.appendChild(holidayLights);
+
+    var snowLayer = document.createElement('div');
+    snowLayer.className = 'holiday-snow';
+    snowLayer.setAttribute('aria-hidden', 'true');
+    for (var snowIndex = 0; snowIndex < 34; snowIndex++) {
+      var flake = document.createElement('span');
+      flake.textContent = snowIndex % 4 === 0 ? '✦' : '•';
+      flake.style.setProperty('--snow-x', ((snowIndex * 29) % 101) + 'vw');
+      flake.style.setProperty('--snow-delay', (-1 * ((snowIndex * 7) % 18)) + 's');
+      flake.style.setProperty('--snow-duration', (12 + (snowIndex % 9)) + 's');
+      flake.style.setProperty('--snow-size', (8 + (snowIndex % 8)) + 'px');
+      flake.style.setProperty('--snow-drift', (-45 + ((snowIndex * 17) % 91)) + 'px');
+      snowLayer.appendChild(flake);
+    }
+    document.body.appendChild(snowLayer);
+
+    var heroContent = document.querySelector('.hero-content');
+    if (heroContent) {
+      var holidaySeal = document.createElement('div');
+      holidaySeal.className = 'holiday-hero-seal';
+      holidaySeal.innerHTML =
+        '<span aria-hidden="true">❄</span> Season&#8217;s Greetings ' +
+        '<span aria-hidden="true">❄</span>';
+      heroContent.insertBefore(holidaySeal, heroContent.firstChild);
+    }
+
+    function removeHolidayTheme() {
+      document.body.classList.remove('holiday-season');
+      document.documentElement.classList.remove('holiday-season');
+      [holidayBanner, holidayLights, snowLayer].forEach(function (el) {
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      });
+      if (holidaySeal && holidaySeal.parentNode) {
+        holidaySeal.parentNode.removeChild(holidaySeal);
+      }
+    }
+
+    window.setTimeout(removeHolidayTheme, Math.min(holidayEnd - holidayNow, 2147483647));
+  }
+
   // Sticky header
   var header = document.querySelector('.site-header');
   function onScroll() {
