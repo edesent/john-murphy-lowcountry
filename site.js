@@ -2,78 +2,101 @@
 (function () {
   'use strict';
 
-  // ---- 2026 Holiday season ----------------------------------------------
-  // This decorative layer is intentionally time-limited. At midnight Eastern
-  // on January 4, 2027, every holiday element and style is removed so the
-  // standard Reserve Team design returns automatically.
-  var holidayStart = new Date('2026-12-01T00:00:00-05:00');
-  var holidayEnd = new Date('2027-01-04T00:00:00-05:00');
-  var holidayNow = new Date();
+  // ---- New Year 2027: expires automatically January 4 at midnight ET ----
+  (function () {
+    var start = new Date('2027-01-01T00:00:00-05:00').getTime();
+    var end = new Date('2027-01-04T00:00:00-05:00').getTime();
+    var now = Date.now();
+    if (now < start || now >= end || document.querySelector('.new-year-ribbon')) return;
 
-  if (holidayNow >= holidayStart && holidayNow < holidayEnd &&
-      !document.querySelector('.holiday-banner')) {
-    document.body.classList.add('holiday-season');
-    document.documentElement.classList.add('holiday-season');
+    var style = document.createElement('style');
+    style.textContent = `
+      body.new-year-2027 { --ny-ribbon-h: 46px; padding-top: var(--ny-ribbon-h); }
+      .new-year-2027 .site-header { top: var(--ny-ribbon-h); }
+      .new-year-ribbon {
+        position: fixed; inset: 0 0 auto; z-index: 105;
+        height: var(--ny-ribbon-h); box-sizing: border-box;
+        display: flex; gap: .75em; align-items: center; justify-content: center;
+        padding: 0 12px; color: #fff4db; text-decoration: none; text-align: center;
+        background: linear-gradient(105deg,#111b30,#243c59 50%,#111b30);
+        border-bottom: 1px solid #dfbc76; box-shadow: 0 3px 16px #09111d55;
+        font-size: clamp(.72rem, 2.5vw, 1rem); line-height: 1.15;
+      }
+      .new-year-ribbon strong { color: #ffe0a0; letter-spacing: .08em; text-transform: uppercase; }
+      .new-year-ribbon-cta { text-decoration: underline; text-underline-offset: .2em; }
+      .new-year-ribbon:hover .new-year-ribbon-cta { color: white; }
+      .new-year-ribbon:focus-visible, .new-year-panel a:focus-visible { outline: 2px solid #fff4db; outline-offset: -4px; }
+      .new-year-panel {
+        position: relative; isolation: isolate; overflow: hidden;
+        box-sizing: border-box; width: 100%; max-width: 760px; margin: 0 auto 28px;
+        padding: clamp(18px, 3vw, 32px) clamp(12px, 3vw, 28px);
+        border: 1px solid #dfbc76aa; border-radius: 4px;
+        color: #fff4db; text-align: center;
+        background: radial-gradient(ellipse at 50% 100%,#314764 0%,#111b30 74%);
+        box-shadow: 0 12px 42px #09111d66;
+      }
+      .new-year-panel::before, .new-year-panel::after {
+        content: '✦'; position: absolute; z-index: -1; top: 11%;
+        color: #f5d79a; font-size: clamp(1rem, 4vw, 2.3rem);
+        text-shadow: 20px 28px 0 #cf9e5266, -11px 38px 0 #f5d79a66;
+        opacity: .65; animation: reserve-year-spark 1.5s ease-in-out 2 alternate;
+      }
+      .new-year-panel::before { left: 8%; }
+      .new-year-panel::after { right: 8%; animation-delay: .35s; }
+      @keyframes reserve-year-spark { from { opacity: .35; transform: scale(.8); } to { opacity: .85; transform: scale(1.15); } }
+      .new-year-panel .new-year-headline, .new-year-panel .new-year-welcome {
+        margin: 0; max-width: none; color: #ffe0a0;
+        font-family: var(--serif, Georgia, serif); font-weight: 650; font-style: normal;
+        font-size: clamp(1.45rem, 7.4vw, 5.7rem); line-height: 1; letter-spacing: -.035em;
+      }
+      .new-year-panel .new-year-welcome {
+        margin: .35em 0 .65em; font: 700 clamp(.85rem, 3vw, 1.9rem)/1.15 system-ui, sans-serif;
+        color: #fff4db; text-transform: uppercase; letter-spacing: .18em;
+      }
+      .new-year-panel a {
+        display: inline-block; padding: .65em 1.2em; background: #f5d79a; color: #111b30;
+        border-radius: 2px; font: 700 .82rem/1.2 system-ui, sans-serif; text-decoration: none;
+      }
+      .new-year-panel a:hover { background: #fff4db; }
+      @media (prefers-reduced-motion: reduce) {
+        .new-year-panel::before, .new-year-panel::after { animation: none; }
+      }
+    `;
+    document.head.appendChild(style);
+    document.body.classList.add('new-year-2027');
 
-    var holidayBanner = document.createElement('div');
-    holidayBanner.className = 'holiday-banner';
-    holidayBanner.setAttribute('role', 'status');
-    holidayBanner.setAttribute('aria-label', 'Holiday greeting from The Reserve Team');
-    holidayBanner.innerHTML =
-      '<span class="holiday-star" aria-hidden="true">✦</span>' +
-      '<span><strong>A Lowcountry Holiday</strong><i aria-hidden="true">•</i>' +
-      'Merry Christmas &amp; Happy New Year from John &amp; Deb Murphy</span>' +
-      '<span class="holiday-star" aria-hidden="true">✦</span>';
-    document.body.insertBefore(holidayBanner, document.body.firstChild);
+    var onListings = /\/listings(?:\.html)?\/?$/.test(window.location.pathname);
+    var link = onListings ? '/contact.html' : '/listings.html';
+    var action = onListings ? 'Plan a private tour' : 'Explore featured listings';
+    var ribbon = document.createElement('a');
+    ribbon.className = 'new-year-ribbon';
+    ribbon.href = link;
+    ribbon.innerHTML = '<strong>Welcome 2027!</strong><span aria-hidden="true">✦</span>' +
+      '<span class="new-year-ribbon-cta">' + action + ' &rarr;</span>';
+    document.body.insertBefore(ribbon, document.body.firstChild);
 
-    var holidayLights = document.createElement('div');
-    holidayLights.className = 'holiday-lights';
-    holidayLights.setAttribute('aria-hidden', 'true');
-    for (var lightIndex = 0; lightIndex < 34; lightIndex++) {
-      var bulb = document.createElement('span');
-      bulb.style.setProperty('--light-index', lightIndex);
-      holidayLights.appendChild(bulb);
+    var hero = document.querySelector('.hero .hero-content, .listings-hero-luxe .hero-content');
+    var panel;
+    if (hero) {
+      panel = document.createElement('section');
+      panel.className = 'new-year-panel';
+      panel.setAttribute('aria-label', 'New Year greeting from The Reserve Team');
+      panel.innerHTML = '<p class="new-year-headline">Happy New Year!</p>' +
+        '<p class="new-year-welcome">Welcome 2027</p><a href="' + link + '">' + action + ' &rarr;</a>';
+      hero.insertBefore(panel, hero.firstChild);
     }
-    document.body.appendChild(holidayLights);
 
-    var snowLayer = document.createElement('div');
-    snowLayer.className = 'holiday-snow';
-    snowLayer.setAttribute('aria-hidden', 'true');
-    for (var snowIndex = 0; snowIndex < 34; snowIndex++) {
-      var flake = document.createElement('span');
-      flake.textContent = snowIndex % 4 === 0 ? '✦' : '•';
-      flake.style.setProperty('--snow-x', ((snowIndex * 29) % 101) + 'vw');
-      flake.style.setProperty('--snow-delay', (-1 * ((snowIndex * 7) % 18)) + 's');
-      flake.style.setProperty('--snow-duration', (12 + (snowIndex % 9)) + 's');
-      flake.style.setProperty('--snow-size', (8 + (snowIndex % 8)) + 'px');
-      flake.style.setProperty('--snow-drift', (-45 + ((snowIndex * 17) % 91)) + 'px');
-      snowLayer.appendChild(flake);
-    }
-    document.body.appendChild(snowLayer);
-
-    var heroContent = document.querySelector('.hero-content');
-    if (heroContent) {
-      var holidaySeal = document.createElement('div');
-      holidaySeal.className = 'holiday-hero-seal';
-      holidaySeal.innerHTML =
-        '<span aria-hidden="true">❄</span> Season&#8217;s Greetings ' +
-        '<span aria-hidden="true">❄</span>';
-      heroContent.insertBefore(holidaySeal, heroContent.firstChild);
-    }
-
-    function removeHolidayTheme() {
-      document.body.classList.remove('holiday-season');
-      document.documentElement.classList.remove('holiday-season');
-      [holidayBanner, holidayLights, snowLayer].forEach(function (el) {
+    function expireNewYear() {
+      if (Date.now() < end) return;
+      document.body.classList.remove('new-year-2027');
+      [ribbon, panel, style].forEach(function (el) {
         if (el && el.parentNode) el.parentNode.removeChild(el);
       });
-      if (holidaySeal && holidaySeal.parentNode) {
-        holidaySeal.parentNode.removeChild(holidaySeal);
-      }
+      window.removeEventListener('pageshow', expireNewYear);
     }
-
-    window.setTimeout(removeHolidayTheme, Math.min(holidayEnd - holidayNow, 2147483647));
-  }
+    window.setTimeout(expireNewYear, Math.max(0, end - Date.now()));
+    window.addEventListener('pageshow', expireNewYear);
+  })();
 
   // Sticky header
   var header = document.querySelector('.site-header');
